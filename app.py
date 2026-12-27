@@ -1,10 +1,10 @@
 """WSGI entry point for Windows and Vercel."""
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, request, send_file
 
 from checker.validation import LINES, validate_batch
 
-app = Flask(__name__, static_folder="public/assets", static_url_path="/assets")
+app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
 
 
@@ -19,7 +19,7 @@ def headers(response):
 
 @app.get("/")
 def home():
-    return render_template("index.html")
+    return send_file("templates/index.html")
 
 
 @app.get("/api/health")

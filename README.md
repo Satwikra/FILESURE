@@ -2,7 +2,7 @@
 
 [Open the live checker](https://filesure-cin-checker-liard.vercel.app/)
 
-Paste one Indian company or LLP identifier per line. Check all entries at once, filter failures and use **Fix line** to select an original entry. The CSV export includes every row, even when a filter is active.
+Choose **Open checker**, or paste directly on the home screen. Use one Indian company or LLP identifier per line. Check all entries at once, filter failures and use **Fix line** to select an original entry. The CSV export includes every row, even when a filter is active.
 
 **Scope** — A valid result means the identifier fits the supported format and reference mappings. No live MCA lookup is performed. This cannot confirm existence, active status or current exchange listing. See [rules and sources](SOURCES.md).
 
@@ -22,11 +22,11 @@ On macOS or Linux, use python3 -m venv .venv and .venv/bin/python for the last t
 
 ## Quick check
 
-Click **Try example**, then **Check identifiers**. Expect four valid formats and one invalid entry. Select **Invalid**, click **Fix line 5** and replace the letter O in ABC-12O4 with zero. Press Ctrl+Enter. All five should pass. Refreshing clears results.
+Click **Try example** (inside the menu on mobile), then **Check identifiers**. Expect four valid formats and one invalid entry. Select **Invalid**, click **Fix line 5** and replace the letter O in ABC-12O4 with zero. Press Ctrl+Enter. All five should pass. Refreshing clears results.
 
 ## How one entry moves through the app
 
-1. Flask renders templates/index.html with a reusable set of icons. The browser loads local CSS, Inter, the skyline drawing and app.js from public/assets.
+1. Flask serves templates/index.html. It contains all interface code, icons, both fonts and a still frame. The decorative video streams from the CloudFront URL in the design brief. It can be paused, and the checker works if the video fails to load. Reduced motion disables autoplay and the entrance animation.
 2. The browser sends a same-origin JSON request to POST /api/validate. An offset counts the physical lines in earlier chunks. Blank lines retain their positions. Editing the input cancels the old request.
 3. app.py checks payload type and size. checker/validation.py normalizes ASCII case, classifies each candidate and checks each field. The state and company type dictionaries in checker/reference.py are small enough to load once. Their contents are versioned with the code.
 4. For L17110MH1973PLC019786 the six slices are L, 17110, MH, 1973, PLC, 019786. The response describes a listed public limited company in Maharashtra incorporated in 1973. String fields preserve leading zeros.
@@ -62,7 +62,7 @@ The suite includes a 10,000-row batch, mixed case, malformed input, non-ASCII lo
 
 ## Publish on Vercel
 
-The project uses the [Flask entry point](https://vercel.com/docs/frameworks/backend/flask) in app.py. Vercel installs requirements.txt, routes HTTP requests to the Flask app and serves public/assets. The local Waitress launcher is separate.
+The project uses the [Flask entry point](https://vercel.com/docs/frameworks/backend/flask) in app.py. Vercel installs requirements.txt, and routes HTTP requests to the Flask app. The local Waitress launcher is separate.
 
 **From Windows** — Install [Node.js LTS](https://nodejs.org/) for the deployment CLI only. Double-click **Deploy-Vercel.bat**. Sign in with your own account, select the correct team or personal scope and use this directory as the project root. The script runs the production deploy command. Keep account tokens out of chat and Git.
 
@@ -77,4 +77,4 @@ Open the public page in a signed-out browser, visit /api/health and run the five
 - Record your own on-camera screen demonstration in your own words, about five minutes and at most ten. Use a genuine issue and correction from development. No video or generated transcript is included.
 - Verify the page, repository, chat links and video as a signed-out visitor before the one-time submission.
 
-Inter and Lucide license files are in licenses/. This is an independent assessment project.
+Space Grotesk, JetBrains Mono and Lucide license files are in licenses/. This is an independent assessment project.

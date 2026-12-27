@@ -135,17 +135,14 @@ class Http(unittest.TestCase):
         self.client = app.test_client()
 
     def test_web_assets(self):
-        for path in [
-            "/",
-            "/assets/app.js",
-            "/assets/app.css",
-            "/assets/city.js",
-            "/assets/mark.svg",
-            "/assets/inter.woff2",
-            "/api/health",
-        ]:
-            with self.client.get(path) as r:
-                self.assertEqual(r.status_code, 200)
+        with self.client.get("/") as r:
+            self.assertEqual(r.status_code, 200)
+            page = r.get_data(as_text=True)
+            self.assertEqual(page.count("<video autoplay muted loop playsinline"), 3)
+            self.assertEqual(page.count("<filter id="), 2)
+            self.assertEqual(page.count("data:font/woff2"), 2)
+            self.assertIn('id="checker"', page)
+        self.assertEqual(self.client.get("/api/health").json, {"status": "ok"})
 
     def test_invalid_body(self):
         for payload in [{}, [], {"input": None}, {"input": 1}, {"input": "ok", "offset": -1}]:

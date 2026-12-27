@@ -26,7 +26,9 @@ class BrowserChecks(unittest.TestCase):
         cls.server.close()
 
     def setUp(self):
-        self.page = self.browser.new_page()
+        self.page = self.browser.new_page(reduced_motion="reduce")
+        self.page.set_default_timeout(8000)
+        self.page.route("https://*.cloudfront.net/**", lambda route: route.abort())
         self.addCleanup(self.page.close)
 
     def test_correction(self):
@@ -36,12 +38,13 @@ class BrowserChecks(unittest.TestCase):
                 page.set_viewport_size({"width": width, "height": 880})
                 page.goto(self.url)
                 page.evaluate("document.fonts.ready")
+                page.click("#openChecker")
                 self.assertTrue(page.is_disabled("#submit"))
-                self.assertLessEqual(page.evaluate("document.body.scrollWidth"), width)
+                self.assertLessEqual(page.evaluate("document.querySelector('#workspace').scrollWidth"), width)
                 page.click("#sample")
                 page.click("#submit")
                 page.wait_for_selector("#rows tr")
-                self.assertLessEqual(page.evaluate("document.body.scrollWidth"), width)
+                self.assertLessEqual(page.evaluate("document.querySelector('#workspace').scrollWidth"), width)
                 self.assertEqual(page.inner_text('[data-filter="Valid"]'), "Valid (4)")
                 page.click('[data-filter="Invalid"]')
                 page.click(".problems button")
@@ -54,13 +57,47 @@ class BrowserChecks(unittest.TestCase):
                 page.wait_for_selector("#rows tr")
                 self.assertEqual(page.inner_text('[data-filter="Valid"]'), "Valid (5)")
 
+    def test_mobile_menu_and_guide(self):
+        p = self.page
+        p.set_viewport_size({"width": 390, "height": 620})
+        p.goto(self.url)
+        self.assertTrue(p.evaluate("Array.from(document.querySelectorAll('video'))"
+                                   ".every(v => v.paused && !v.autoplay)"))
+        p.click("#burger")
+        p.click("#menu summary >> nth=1")
+        p.click("#menu summary >> nth=0")
+        self.assertEqual(p.locator("details[open]").count(), 1)
+        p.click('#menu [data-guide="llpin"]')
+        self.assertTrue(p.is_visible("#guide"))
+        p.keyboard.press("Escape")
+        p.wait_for_selector("#guide", state="hidden")
+        p.click("#burger")
+        p.click("#menu [data-example]")
+        self.assertEqual(len(p.input_value("#input").splitlines()), 5)
+        p.click("#back")
+        p.click("#burger")
+        p.set_viewport_size({"width": 1280, "height": 780})
+        p.wait_for_selector("#menu", state="hidden")
+        p.wait_for_selector('#burger[aria-expanded="false"]', state="attached")
+        p.click("#openChecker")
+        self.assertEqual(len(p.input_value("#input").splitlines()), 5)
+
+    def test_intro_cleanup(self):
+        p = self.page
+        p.emulate_media(reduced_motion="no-preference")
+        p.goto(self.url)
+        p.wait_for_function("!document.documentElement.classList.contains('intro')")
+        self.assertEqual(p.evaluate("document.getAnimations().length"), 0)
+        p.click(".btn-top")
+        self.assertEqual(len(p.input_value("#input").splitlines()), 5)
+
     def test_bulk_paste(self):
         page = self.page
         page.goto(self.url)
         page.evaluate("""() => {
           const clip = new DataTransfer();
           clip.setData("text/plain","AAA-1234\\n".repeat(9999)+"ABC-12O4");
-          document.querySelector("#input").dispatchEvent(
+          document.dispatchEvent(
             new ClipboardEvent("paste",{clipboardData:clip,cancelable:true}));
         }""")
         page.click("#submit")
@@ -79,6 +116,7 @@ class BrowserChecks(unittest.TestCase):
     def test_safe_text_and_edit(self):
         p = self.page
         p.goto(self.url)
+        p.click("#openChecker")
         p.fill("#input", "<img src=x onerror=alert(1)>\n\n  aaa-0001 ")
         p.click("#submit")
         p.wait_for_selector("#rows tr")
