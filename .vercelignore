@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+tests/
+ai-chats/
+*.bat
+*.md
+*.log

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CIN &amp; LLPIN Checker | FileSure</title>
+  <meta name="description" content="Check and decode Indian CINs and LLPINs in batches. Get line-by-line corrections and company details.">
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/assets/app.css">
+  <script defer src="/assets/city.js"></script>
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+{% include 'icons.html' %}
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="#i-{{name}}"></use></svg>{% endmacro %}
+<header><div class="wrap bar">
+  <div class="brand"><img width="34" height="38" src="/assets/mark.svg" alt="">File<span>Sure</span></div>
+  <nav><button id="help">{{icon('book-open')}}Format guide</button><i></i>
+  <button id="theme" aria-label="Switch to dark theme">{{icon('moon')}}{{icon('sun')}}</button></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <canvas id="city" width="1320" height="510" aria-hidden="true"></canvas>
+    <div><h1>CIN &amp; LLPIN Checker</h1>
+    <p>Validate and decode Indian company and LLP identifiers in bulk.</p></div>
+  </section>
+  <form id="checker" class="panel">
+    <div class="between">
+      <label for="input">Enter identifiers</label>
+      <button id="sample" type="button">{{icon('flask-conical')}}Try example</button>
+    </div>
+    <div class="editor">
+      <div id="numbers" aria-hidden="true"></div>
+      <textarea id="input" aria-describedby="tip" rows="5" wrap="off" spellcheck="false" autocapitalize="characters" autocomplete="off" autocorrect="off" placeholder="L17110MH1973PLC019786&#10;U62099KA2024PTC194183&#10;AAA-1234"></textarea>
+    </div>
+    <div class="between hints"><span id="tip">One CIN or LLPIN per line</span><span id="count">0 identifiers</span></div>
+    <div id="message" role="alert" hidden></div>
+    <div class="between actions">
+      <span class="privacy">{{icon('shield-check')}}Your entries are processed without being saved.</span>
+      <div class="buttons"><button id="clear" type="button" disabled>{{icon('trash-2')}}Clear</button>
+      <button id="submit" type="submit" disabled><span>Check identifiers</span>{{icon('arrow-right')}}</button></div>
+    </div>
+    <noscript>Enable JavaScript to check a list.</noscript>
+  </form>
+  <div id="live" role="status" class="sr"></div>
+  <section id="results" hidden class="panel">
+    <div class="between"><h2 tabindex="-1" id="resultTitle">Results</h2><button id="export">{{icon('download')}}Export CSV</button></div>
+    <div id="tabs" aria-label="Filter results" role="group"></div>
+    <table><thead><tr><th>Line</th><th>Identifier</th><th>Status</th><th>Entity</th><th>Listing</th><th>State</th><th>Year</th><th>Company type</th></tr></thead>
+    <tbody id="rows"></tbody></table>
+    <p id="noRows" hidden>No matching identifiers.</p>
+    <div id="pager" class="between" hidden><button id="prev">{{icon('chevron-left')}}Previous</button><span id="range"></span><button id="next">Next{{icon('chevron-right')}}</button></div>
+  </section>
+  <section id="formats">
+    <article class="panel">
+      <h2>{{icon("building-2")}}CIN format <small>21 characters</small></h2>
+      <div class="code" aria-label="L17110MH1973PLC019786">
+        {% for value in ['L','17110','MH','1973','PLC','019786'] %}<b class="c{{loop.index}}">{{value}}</b>{% endfor %}
+      </div>
+      <div class="key">{% for name in ['Listing','Industry','State','Year','Company type','Registration'] %}<span class="c{{loop.index}}">{{name}}</span>{% endfor %}</div>
+    </article>
+    <article class="panel">
+      <h2>{{icon("users-round")}}LLPIN format <small>8 characters</small></h2>
+      <div class="code"><b class="c1">AAA</b><b class="c6">-</b><b class="c2">1234</b></div>
+      <div class="key"><span class="c1">3 letters</span><span class="c6">Hyphen</span><span class="c2">4 digits</span></div>
+    </article>
+  </section>
+  <footer>{{icon('info')}}<span>Checks the format only. Verify registration and current status with the <a href="https://www.mca.gov.in/" rel="noopener" target="_blank">MCA</a>.</span></footer>
+</main>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="between"><h2 id="guide-title">Format guide</h2><button id="close" aria-label="Close guide">{{icon('x')}}</button></div>
+  <h3>Corporate Identity Number</h3><code>L17110MH1973PLC019786</code>
+  <dl>{% for value, label in [('L','Listed (U means unlisted)'),('17110','Industry code'),('MH','Maharashtra'),('1973','Year of incorporation'),('PLC','Public limited company'),('019786','Registration number')] %}<dt>{{value}}</dt><dd>{{label}}</dd>{% endfor %}</dl>
+  <h3>LLP Identification Number</h3><code>AAA-1234</code>
+  <p>Three letters, a hyphen and four digits. An LLPIN doesn't encode state or year. Listing status doesn't apply.</p>
+  <p>Paste one per line, then press <strong>Ctrl + Enter</strong> or <strong>⌘ + Enter</strong>. Blank lines are skipped. Repeated entries stay in place.</p>
+</dialog>
+</body></html>
