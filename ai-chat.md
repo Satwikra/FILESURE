@@ -20,6 +20,7 @@ I’ll map the repository first, then trace the frontend, Flask routes, validati
 
 This is a compact Flask app with a single template and a Python validation package. I’m reading the code and test setup now, along with any repository guidance, then I’ll execute the tests in the project environment.
 
+
 ## Assistant
 
 ### Architecture
